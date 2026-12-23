@@ -19,7 +19,7 @@ class DeleteTempFiles(BaseStep):
         Returns:
             X (list): List of paths to the images.
         """
-        source_paths_file = os.path.join(self.target_path, "source_paths.json")
+        source_paths_file = self.source_paths_path
         if os.path.exists(source_paths_file):
             os.remove(source_paths_file)
 

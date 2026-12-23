@@ -133,7 +133,7 @@ class ExtractDicomMetadata(BaseStep):
         Returns:
             Optional[dict]: The mapping, or ``None`` when the file does not exist.
         """
-        path = os.path.join(self.target_path, "source_paths.json")
+        path = self.source_paths_path
         if os.path.exists(path):
             with open(path) as handle:
                 return json.load(handle)

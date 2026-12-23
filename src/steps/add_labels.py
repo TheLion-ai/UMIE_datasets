@@ -29,8 +29,8 @@ class AddLabels(BaseStep):
         print("Adding labels...")
         if len(X) == 0:
             raise ValueError("No list of files provided.")
-        if os.path.exists(os.path.join(self.target_path, "source_paths.json")):
-            source_paths_dict = json.load(open(os.path.join(self.target_path, "source_paths.json")))
+        if os.path.exists(self.source_paths_path):
+            source_paths_dict = json.load(open(self.source_paths_path))
         else:
             source_paths_dict = None
 

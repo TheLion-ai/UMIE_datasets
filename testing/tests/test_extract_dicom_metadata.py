@@ -66,7 +66,7 @@ def _setup_dataset(tmp: str) -> tuple[str, str]:
     dcm_path = os.path.join(tmp, "source_0.dcm")
     _write_dicom(dcm_path)
 
-    with open(os.path.join(tmp, "source_paths.json"), "w") as handle:
+    with open(os.path.join(dataset_dir, "source_paths.json"), "w") as handle:
         json.dump({umie_abs: dcm_path}, handle)
 
     jsonl_path = os.path.join(dataset_dir, "99_synthetic.jsonl")
@@ -151,3 +151,24 @@ def test_noop_when_no_tags_configured():
         returned = ExtractDicomMetadata(ctx).transform([umie_path])
         assert returned == [umie_path]
         assert "dicom_metadata" not in _read_records(jsonl_path)[0]
+
+def test_source_paths_are_isolated_between_datasets():
+    from src.steps.delete_temp_files import DeleteTempFiles
+    from src.steps.store_source_paths import StoreSourcePaths
+    with tempfile.TemporaryDirectory() as tmp:
+        ctx_a = _make_ctx(tmp, "first")
+        ctx_b = _make_ctx(tmp, "second")
+        a = StoreSourcePaths(ctx_a)
+        b = StoreSourcePaths(ctx_b)
+        a.get_umie_img_path = lambda path: "a:" + path
+        b.get_umie_img_path = lambda path: "b:" + path
+        a.transform(["first.dcm"])
+        b.transform(["second.dcm"])
+        assert a.source_paths_path != b.source_paths_path
+        assert not os.path.exists(os.path.join(tmp, "source_paths.json"))
+        assert ExtractDicomMetadata(ctx_a)._load_source_paths() == {"a:first.dcm": "first.dcm"}
+        assert ExtractDicomMetadata(ctx_b)._load_source_paths() == {"b:second.dcm": "second.dcm"}
+        DeleteTempFiles(ctx_a).transform([])
+        assert not os.path.exists(a.source_paths_path)
+        assert os.path.exists(b.source_paths_path)
+        assert ExtractDicomMetadata(ctx_b)._load_source_paths() == {"b:second.dcm": "second.dcm"}
