@@ -250,6 +250,10 @@ class BaseStep(TransformerMixin, BaseEstimator):
         """Absolute path to this dataset's output root (``{target}/{uid}_{name}``)."""
         return os.path.join(self.target_path, f"{self.dataset_uid}_{self.dataset_name}")
 
+    @property
+    def source_paths_path(self) -> str:
+        return os.path.join(self.dataset_root, "source_paths.json")
+
     def reports_dir(self) -> str:
         """Return (creating if needed) the per-dataset folder for optional analysis reports.
 
